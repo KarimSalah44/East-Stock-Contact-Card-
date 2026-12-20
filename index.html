@@ -629,6 +629,49 @@
 
         }
 
+
+        /* ===== نافذة كلمة سر الكتالوج ===== */
+        .pw-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(3,6,23,0.8);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: none; align-items: center; justify-content: center; padding: 1rem;
+        }
+        .pw-overlay.show { display: flex; }
+        .pw-box {
+            width: 100%; max-width: 360px; text-align: center;
+            background: linear-gradient(160deg, #111634, #0a0e2a);
+            border: 1px solid var(--glass-border); border-radius: 24px;
+            padding: 1.8rem 1.4rem; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            animation: pwPop 0.25s ease-out;
+        }
+        @keyframes pwPop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .pw-icon {
+            width: 64px; height: 64px; margin: 0 auto 1rem; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(249,115,22,0.15); color: var(--accent); font-size: 1.6rem;
+        }
+        .pw-box h3 { font-size: 1.25rem; margin-bottom: 0.4rem; }
+        .pw-box p { font-size: 0.9rem; opacity: 0.7; margin-bottom: 1.1rem; }
+        .pw-input {
+            width: 100%; padding: 0.9rem 1rem; border-radius: 14px; text-align: center;
+            font-family: inherit; font-size: 1.2rem; letter-spacing: 0.3rem; color: #fff;
+            background: rgba(255,255,255,0.06); border: 1.5px solid var(--glass-border); outline: none;
+            transition: border-color 0.2s;
+        }
+        .pw-input:focus { border-color: var(--accent); }
+        .pw-input.error { border-color: #ef4444; animation: pwShake 0.4s; }
+        @keyframes pwShake {
+            0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); }
+        }
+        .pw-error { color: #f87171; font-size: 0.85rem; min-height: 1.2rem; margin-top: 0.6rem; }
+        .pw-actions { display: flex; gap: 0.6rem; margin-top: 0.8rem; }
+        .pw-actions button {
+            flex: 1; padding: 0.8rem; border-radius: 14px; border: none; cursor: pointer;
+            font-family: inherit; font-size: 1rem; font-weight: 700; color: #fff;
+        }
+        .pw-ok { background: var(--accent); }
+        .pw-cancel { background: rgba(255,255,255,0.1); }
     </style>
 
 </head>
@@ -670,7 +713,7 @@
         <div class="links-container">
 
             <!-- غيّر الرابط ده للينك الكتالوج الفعلي -->
-            <a href="https://eaststock1.vercel.app" class="btn btn-catalog" target="_blank">
+            <a href="#" id="catalogBtn" class="btn btn-catalog" role="button">
 
                 <i class="fas fa-book-open"></i>
 
@@ -767,6 +810,20 @@
 
 
 
+<div class="pw-overlay" id="pwOverlay">
+    <div class="pw-box">
+        <div class="pw-icon"><i class="fas fa-lock"></i></div>
+        <h3>الكتالوج محمي</h3>
+        <p>اكتب كلمة السر للدخول إلى الكتالوج</p>
+        <input type="password" id="pwInput" class="pw-input" inputmode="numeric" autocomplete="off" placeholder="••••••">
+        <div class="pw-error" id="pwError"></div>
+        <div class="pw-actions">
+            <button type="button" class="pw-ok" id="pwOk">دخول</button>
+            <button type="button" class="pw-cancel" id="pwCancel">إلغاء</button>
+        </div>
+    </div>
+</div>
+
 <script>
 
 const items = [
@@ -817,6 +874,44 @@ if (track.scrollWidth < window.innerWidth * 2) {
 
 }
 
+
+// ===== حماية الكتالوج بكلمة سر =====
+const CATALOG_URL = 'https://eaststock1.vercel.app';
+const CATALOG_PASSWORD = '100100';
+
+const pwOverlay = document.getElementById('pwOverlay');
+const pwInput = document.getElementById('pwInput');
+const pwError = document.getElementById('pwError');
+
+function openPw() {
+    pwInput.value = '';
+    pwError.textContent = '';
+    pwInput.classList.remove('error');
+    pwOverlay.classList.add('show');
+    setTimeout(() => pwInput.focus(), 50);
+}
+function closePw() { pwOverlay.classList.remove('show'); }
+
+function submitPw() {
+    if (pwInput.value.trim() === CATALOG_PASSWORD) {
+        closePw();
+        const w = window.open(CATALOG_URL, '_blank');
+        if (!w) window.location.href = CATALOG_URL;
+    } else {
+        pwError.textContent = 'كلمة السر غلط، جرّب تاني';
+        pwInput.classList.remove('error');
+        void pwInput.offsetWidth;
+        pwInput.classList.add('error');
+        pwInput.select();
+    }
+}
+
+document.getElementById('catalogBtn').addEventListener('click', e => { e.preventDefault(); openPw(); });
+document.getElementById('pwOk').addEventListener('click', submitPw);
+document.getElementById('pwCancel').addEventListener('click', closePw);
+pwInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitPw(); });
+pwOverlay.addEventListener('click', e => { if (e.target === pwOverlay) closePw(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePw(); });
 </script>
 
 </body>
